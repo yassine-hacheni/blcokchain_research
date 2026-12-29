@@ -1,0 +1,30 @@
+# S1 audit-strategy comparison (paired seeds, same traffic/tamper timing).
+scenario: s1
+duration_s: 600
+warmup_s: 60
+num_devices: 100
+lambda_levels: [50]
+batch_sizes: [50]
+intervals_s: [15]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+timestamp_window_s: 30
+audit_strategies: [hybrid, verify_after_commit, periodic_full, random_sampling, on_demand]
+gateway:
+  service_rate_rec_s: 200.0
+  queue_capacity: 500
+  backpressure: true
+  max_retries: 2
+  retry_delay_s: 0.05
+ledger:
+  profile: normal
+audit:
+  strategy: hybrid
+  period_s: 10
+  sample_fraction: 0.10
+  on_demand_times_s: [300, 480]
+tamper:
+  scenario: pre_anchoring
+  fields: [payload]
+tamper_time_range_fraction: [0.3, 0.7]
+include_baseline: false
+output_csv: results/s1_audit/runs.csv

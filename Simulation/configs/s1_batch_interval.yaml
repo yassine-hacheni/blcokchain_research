@@ -1,0 +1,52 @@
+# S1 (P1/RQ1): batch size B x interval T. Full plan: 16 configs x 30 seeds.
+# Use --quick / --seeds N / --jobs N for shorter runs (see README section 12).
+scenario: s1
+duration_s: 600
+warmup_s: 60
+num_devices: 100
+lambda_levels: [50]        # variant 200 rec/s: set lambda_levels: [50, 200]
+batch_sizes: [1, 10, 50, 100]
+intervals_s: [1, 5, 15, 30]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+timestamp_window_s: 30
+
+# Finite gateway capacity and input queue (priority improvement #1).
+gateway:
+  service_rate_rec_s: 200.0   # records/s served by the gateway verification pipeline
+  queue_capacity: 500         # finite input queue
+  backpressure: true          # retry on overflow instead of immediate drop
+  max_retries: 2
+  retry_delay_s: 0.05
+
+# Simulated ledger conditions (fast/normal/slow/congested, failures, downtime).
+ledger:
+  profile: normal
+  median_s: 0.8
+  sigma: 0.5
+  failure_rate: 0.0
+  max_retries: 3
+  retry_delay_s: 0.5
+
+# Audit strategy: hybrid = verify-after-commit + periodic full re-audit.
+audit:
+  strategy: hybrid
+  period_s: 10
+  sample_fraction: 0.1
+  on_demand_times_s: [300, 480]
+
+# Tamper scenario: pre_anchoring | historical | multiple | selective | repeated
+tamper:
+  scenario: pre_anchoring
+  fields: [payload]
+  n_records: 3
+  n_events: 3
+
+traffic_pattern: constant   # constant | bursty
+traffic:
+  period_s: 60
+  burst_duration_s: 10
+  burst_multiplier: 4.0
+
+tamper_time_range_fraction: [0.3, 0.7]
+include_baseline: true     # S1-b: database-only baseline, detection rate 0%
+output_csv: results/s1/runs.csv

@@ -1,0 +1,40 @@
+# Final grid: 30 seeds, 450 s runs, compromise times 100-225 s.
+# S2 reputation-evaluation sweep: EWMA (alpha=0.9) vs sliding window,
+# threshold tau in {0.6, 0.7}, fixed vs adaptive threshold, severity weights,
+# recovery after benign anomalies. Other alpha/tau values are supported by
+# the engine (see tests/test_s2_profiles.py) and can be added to the grid.
+scenario: s2
+duration_s: 450
+warmup_s: 45
+num_devices: 100
+lambda_global: 50
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+compromise_time_range_s: [100, 225]
+timestamp_window_s: 30
+benign_rate_mode: mixed
+ledger:
+  profile: normal
+gateway_batch:
+  batch_size: 50
+  interval_s: 15
+fairness:
+  alert_threshold: 3.0
+  alert_window_s: 300.0
+manual:
+  mean_delay_s: 100
+  sigma: 0.5
+periodic_s: [60]
+reputation:
+  methods: [ewma, sliding_window]
+  alphas: [0.9]
+  taus: [0.6, 0.7]
+  sliding_window_size: 20
+  tau_modes: [fixed, adaptive]
+  adaptive_tau_k: 2.0
+  adaptive_tau_min: 0.3
+  adaptive_tau_max: 0.9
+  severity_weights: {timestamp: 1.0, counter_gap: 1.0, policy: 1.0, burst: 0.5, replay: 0.5, signature: 1.0}
+subscenarios:
+  s2a: {violation_prob: 0.30, benign_violation_prob: 0.01, compromised: true}
+  s2c: {violation_prob: 0.0,  benign_violation_prob: 0.03, compromised: false}
+output_csv: results/s2_reputation/runs.csv

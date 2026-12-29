@@ -1,0 +1,11 @@
+results/*.csv
+results/**/*.csv
+results/**/*.png
+__pycache__
+*.pyc
+.pytest_cache
+frontend/node_modules
+fabric/client/node_modules
+fabric/chaincode/anchor/node_modules
+results/api/runs
+results/fabric

@@ -1,0 +1,21 @@
+{
+  "name": "trustchain-fabric-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fabric Gateway client, CLI and latency benchmark for the TrustChain-IoT anchor chaincode.",
+  "type": "module",
+  "main": "lib.js",
+  "license": "MIT",
+  "scripts": {
+    "benchmark": "node benchmark.js",
+    "cli": "node cli.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.11.0",
+    "@hyperledger/fabric-gateway": "~1.7.0",
+    "@hyperledger/fabric-protos": "^0.3.0"
+  },
+  "engines": {
+    "node": ">=18.12.0"
+  }
+}

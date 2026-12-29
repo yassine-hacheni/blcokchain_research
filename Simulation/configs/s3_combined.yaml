@@ -1,0 +1,39 @@
+# S3: combined anchoring + revocation with pending-record policies.
+scenario: s3
+duration_s: 600
+warmup_s: 60
+num_devices: 100
+lambda_global: 50
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+compromise_time_range_s: [200, 400]
+timestamp_window_s: 30
+policies: [anchor_all, reject_pending, anchor_mark_revoked]
+gateway_batch:
+  batch_size: 50
+  interval_s: 15
+gateway:
+  service_rate_rec_s: 200.0
+  queue_capacity: 500
+  backpressure: true
+  max_retries: 2
+  retry_delay_s: 0.05
+ledger:
+  profile: slow
+  failure_rate: 0.03
+  max_retries: 3
+  retry_delay_s: 0.5
+  time_varying:
+    - {start_s: 180, end_s: 460, median_multiplier: 4.0, sigma: 0.8, failure_rate: 0.08}
+attack:
+  compromise_fraction: 0.05
+  violation_prob: 0.25
+  intermittent_on_s: 0
+  intermittent_off_s: 0
+benign_violation_prob: 0.005
+reputation:
+  alpha: 0.9
+  tau: 0.6
+  severity_weights: {timestamp: 1.0, counter_gap: 1.0, policy: 1.0, burst: 1.0, replay: 0.5, signature: 1.0}
+audit:
+  period_s: 30
+output_csv: results/s3/runs.csv

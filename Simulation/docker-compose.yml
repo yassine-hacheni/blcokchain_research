@@ -1,0 +1,26 @@
+# Full plans (30 seeds) are CPU-heavy: sim services pass --jobs 4.
+# Override JOBS if needed, e.g. `JOBS=2 make s1`, or use the *-quick targets.
+services:
+  sim-batch:
+    build: .
+    command: python -m src.run --config configs/s1_batch_interval.yaml --jobs 4
+    volumes: ["./results:/app/results"]
+  sim-revocation:
+    build: .
+    command: python -m src.run --config configs/s2_revocation.yaml --jobs 4
+    volumes: ["./results:/app/results"]
+  analysis:
+    build: .
+    command: python analysis/analyze.py
+    volumes: ["./results:/app/results"]
+  tests:
+    build: .
+    command: pytest -q -p no:cacheprovider
+  api:
+    build: .
+    command: python -m backend.app
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+    ports: ["8000:8000"]
+    volumes: ["./results:/app/results"]
